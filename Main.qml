@@ -9,6 +9,15 @@ Rectangle {
     height: 1080
     color: cInk
 
+    // config degerleri string gelir; `Number(x) || def` deseni "0"i falsy
+    // sayip default'a duser, blurAmount=0 sessizce 0.06 olur. Bu yuzden
+    // eksik/bozuk deger ile gecerli sifir burada acikca ayristirilir.
+    function confNum(v, def) {
+        if (v === undefined || v === null || v === "") return def
+        var n = Number(v)
+        return isNaN(n) ? def : n
+    }
+
     // ================= palette =================
     readonly property color cPaper:    config.paperColor    || "#e2d8bd"
     readonly property color cPaperDim: config.paperDimColor || "#c7bb9b"
@@ -16,10 +25,10 @@ Rectangle {
     readonly property color cInkSoft:  config.inkSoftColor  || "#26221b"
     readonly property color cBlood:    config.accentColor   || "#8f2b22"
 
-    readonly property real   tintAmount: Number(config.tintAmount) || 0.20
-    readonly property real   blurAmount: Number(config.blurAmount) || 0.06
+    readonly property real   tintAmount: confNum(config.tintAmount, 0.20)
+    readonly property real   blurAmount: confNum(config.blurAmount, 0.06)
     readonly property string fontMain:   config.fontFamily || "JetBrainsMono Nerd Font"
-    readonly property int    panelW:     Number(config.panelWidth) || 460
+    readonly property int    panelW:     confNum(config.panelWidth, 460)
     readonly property string panelPos:   (config.panelPosition || "left").toLowerCase()
 
     property bool busy: false
@@ -88,7 +97,7 @@ Rectangle {
         width: panelW
         height: stack.implicitHeight
 
-        readonly property int edgeMargin: Number(config.panelMargin) || 88
+        readonly property int edgeMargin: root.confNum(config.panelMargin, 88)
         property real shakeOffset: 0
 
         x: {

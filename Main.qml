@@ -20,6 +20,7 @@ Rectangle {
     readonly property real   blurAmount: Number(config.blurAmount) || 0.06
     readonly property string fontMain:   config.fontFamily || "JetBrainsMono Nerd Font"
     readonly property int    panelW:     Number(config.panelWidth) || 460
+    readonly property string panelPos:   (config.panelPosition || "left").toLowerCase()
 
     property bool busy: false
 
@@ -49,16 +50,32 @@ Rectangle {
         opacity: root.tintAmount
     }
 
+    // yon farkindali karartma gecisi
     Rectangle {
-        anchors.left: parent.left
+        anchors.left:   root.panelPos === "right"  ? undefined : parent.left
+        anchors.right:  root.panelPos === "left"   ? undefined : parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: panelW * 2.2
+        width: root.panelPos === "center" ? parent.width : panelW * 2.2
+
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: Qt.rgba(cInk.r, cInk.g, cInk.b, 0.92) }
-            GradientStop { position: 0.5; color: Qt.rgba(cInk.r, cInk.g, cInk.b, 0.55) }
-            GradientStop { position: 1.0; color: "transparent" }
+            GradientStop {
+                position: 0.0
+                color: root.panelPos === "right"
+                    ? "transparent"
+                    : Qt.rgba(cInk.r, cInk.g, cInk.b, root.panelPos === "center" ? 0.60 : 0.92)
+            }
+            GradientStop {
+                position: 0.5
+                color: Qt.rgba(cInk.r, cInk.g, cInk.b, root.panelPos === "center" ? 0.78 : 0.55)
+            }
+            GradientStop {
+                position: 1.0
+                color: root.panelPos === "left"
+                    ? "transparent"
+                    : Qt.rgba(cInk.r, cInk.g, cInk.b, root.panelPos === "center" ? 0.60 : 0.92)
+            }
         }
     }
 
@@ -69,10 +86,19 @@ Rectangle {
     Item {
         id: panel
         width: panelW
-        anchors.left: parent.left
-        anchors.leftMargin: 88
-        anchors.verticalCenter: parent.verticalCenter
         height: stack.implicitHeight
+
+        readonly property int edgeMargin: Number(config.panelMargin) || 88
+        property real shakeOffset: 0
+
+        x: {
+            if (root.panelPos === "right")  return root.width - width - edgeMargin
+            if (root.panelPos === "center") return (root.width - width) / 2
+            return edgeMargin
+        }
+        y: (root.height - height) / 2
+
+        transform: Translate { x: panel.shakeOffset }
 
         opacity: 0
         Component.onCompleted: opacity = 1
@@ -649,9 +675,9 @@ Rectangle {
     SequentialAnimation {
         id: shake
         loops: 2
-        NumberAnimation { target: panel; property: "anchors.leftMargin"; to: 78; duration: 45 }
-        NumberAnimation { target: panel; property: "anchors.leftMargin"; to: 98; duration: 45 }
-        NumberAnimation { target: panel; property: "anchors.leftMargin"; to: 88; duration: 45 }
+        NumberAnimation { target: panel; property: "shakeOffset"; to: -10; duration: 45 }
+        NumberAnimation { target: panel; property: "shakeOffset"; to:  10; duration: 45 }
+        NumberAnimation { target: panel; property: "shakeOffset"; to:   0; duration: 45 }
     }
 
     Component.onCompleted: pw.forceActiveFocus()

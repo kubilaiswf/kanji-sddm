@@ -1,115 +1,105 @@
 # kanji
 
-A manga-panel login theme for SDDM. Ink on paper, sharp corners, and a
-deliberately low blur so line art stays readable.
+A manga-panel login theme for SDDM. Ink on paper, sharp corners, low blur so
+line art stays readable. QML / Qt6.
 
-Written in QML for Qt6.
-
-![preview](preview.png)
-
-## Requirements
-
-- SDDM built against Qt6
-- `qt6-svg`, `qt6-declarative`, `qt6-imageformats`
-
-```bash
-sudo pacman -S --needed sddm qt6-svg qt6-declarative qt6-imageformats
-```
+![preview](screenshots/preview.png)
 
 ## Install
 
 ```bash
 git clone https://github.com/kubilaiswf/kanji-sddm
 cd kanji-sddm
+chmod +x install.sh palette.sh preview.sh
 ./install.sh
 ```
 
-Manually:
+The installer asks for a wallpaper, a panel position, and whether to derive
+the palette from that image. Press Enter through all three to install as
+shipped.
+
+Dependencies: `sddm qt6-svg qt6-declarative qt6-imageformats`, plus
+`imagemagick` for palette extraction and `grim` for screenshots.
+
+## Panel position
+
+The panel takes about a third of the screen and the backdrop gradient
+follows it, so pick the side against the artwork rather than by preference.
+
+| | |
+|---|---|
+| ![left](screenshots/shot-itachi.png) <br> `left` — subject sits right | ![center](screenshots/shot-center.png) <br> `center` — symmetric artwork |
+| ![right](screenshots/shot-right.png) <br> `right` — subject sits left | ![palette](screenshots/shot-jedx95.png) <br> palette derived from the image |
+
+## Preview and iterate
 
 ```bash
-sudo mkdir -p /usr/share/sddm/themes/kanji
-sudo cp -rf Main.qml theme.conf metadata.desktop backgrounds /usr/share/sddm/themes/kanji/
-sudo mkdir -p /etc/sddm.conf.d
-printf '[Theme]\nCurrent=kanji\n' | sudo tee /etc/sddm.conf.d/10-theme.conf
+./preview.sh                                          # just look
+./preview.sh -w ~/art.png -p center -c -s shot.png    # swap, recolour, capture
 ```
 
-## Using your own artwork
+`-w` wallpaper · `-p` position · `-c` derive palette · `-s` screenshot ·
+`-d` delay (default 4s)
 
-```bash
-sudo cp your-art.png /usr/share/sddm/themes/kanji/backgrounds/wall.png
-```
-
-If the filename differs, update `background=` in `theme.conf`.
-
-The theme reserves the left third of the screen for the panel, so images
-whose subject sits toward the centre or right work best. Keep `blurAmount`
-near zero for detailed line art; raise it for photographs, where the detail
-would otherwise compete with the text.
+The greeter opens as an ordinary window — close it with your compositor's
+close shortcut. Screenshots are scheduled before it opens, hence the delay.
 
 ## Configuration
 
-Everything lives in `theme.conf`. No QML editing required.
+All in `theme.conf`; no QML editing.
 
 | Key | Default | Purpose |
 |---|---|---|
-| `background` | `backgrounds/wall.png` | Path relative to the theme folder |
-| `blurAmount` | `0.06` | `0` disables blur |
+| `background` | `backgrounds/itachi.png` | Path relative to the theme folder |
+| `blurAmount` | `0.06` | `0` disables blur. Keep low for line art |
 | `tintAmount` | `0.20` | Ink wash over the artwork |
 | `paperColor` | `#e2d8bd` | Primary text and fills |
-| `paperDimColor` | `#c7bb9b` | Labels and secondary text |
+| `paperDimColor` | `#c7bb9b` | Labels, secondary text |
 | `inkColor` | `#14120f` | Panel background, inverted text |
 | `accentColor` | `#8f2b22` | Errors, power-button hover |
-| `panelWidth` | `460` | Panel width in pixels |
+| `panelWidth` | `460` | Panel width in px |
+| `panelPosition` | `left` | `left`, `center`, `right` |
+| `panelMargin` | `88` | Distance from the screen edge |
 | `fontFamily` | `JetBrainsMono Nerd Font` | Any installed family |
 | `timeFormat` | `HH:mm` | Qt date-time format |
 | `dateFormat` | `dddd · d MMMM yyyy` | Qt date-time format |
-| `userLabel` | `USER` | Field label |
-| `passwordLabel` | `PASSWORD` | Field label |
-| `loginText` | `ENTER` | Button label |
-| `errorMessage` | `ACCESS DENIED` | Shown on failed login |
+| `userLabel` `passwordLabel` `loginText` `errorMessage` | | Interface strings |
 
-### Picking a palette
-
-Sample the colours from the artwork itself rather than dropping in a preset.
-`paperColor` should be the lightest tone in the image, `inkColor` the
-darkest. The theme reads as intentional when its palette and its background
-come from the same source.
-
-## Preview without logging out
+Colours can be regenerated at any time:
 
 ```bash
-sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/kanji
+./palette.sh backgrounds/art.png --write theme.conf
 ```
 
-Close the preview with your compositor's window-close shortcut — `Super+Q`
-under Hyprland. It is a normal window, not a session.
+Sampling alone gives unreadable results on dark images, so luminance is
+clamped afterwards — paper above 0.80, ink below 0.09 on Rec.709 — scaling
+all channels equally so the hue survives.
 
 ## Troubleshooting
 
-**The greeter falls back to the default theme.** Run the preview command and
-read the QML error; the line number points into `Main.qml`.
+**Greeter falls back to the default theme.** Run `./preview.sh` and read the
+QML error; the line number points into `Main.qml`.
 
 **`Cannot assign to non-existent property`.** Something imported
-`SddmComponents`, whose legacy controls shadow those from
-`QtQuick.Controls`. This theme deliberately does not import it.
+`SddmComponents`, whose legacy controls shadow `QtQuick.Controls`.
 
-**Dropdown entries render blank.** Reading model roles through
-`model[textRole]` inside a delegate returns `undefined` under
-`delegateModel`. Declare the role as a required property instead — this
-theme uses `required property string name`.
+**Dropdown entries render blank.** `model[textRole]` returns `undefined`
+inside a `delegateModel` delegate, and overriding `contentItem` on
+`ItemDelegate` hides the text. Declare roles as required properties and use
+plain `Item` delegates, as this theme does.
 
-**Blank background.** Confirm `background=` points at a file that exists and
-that `qt6-imageformats` is installed for PNG and WebP.
-
-**Locked out of the greeter.** Switch to a TTY with `Ctrl+Alt+F2` and delete
-`/etc/sddm.conf.d/10-theme.conf` to fall back to the default.
+**Locked out.** `Ctrl+Alt+F2`, then delete `/etc/sddm.conf.d/10-theme.conf`.
 
 ## Credits
 
-The bundled wallpaper is a panel from *Naruto* by Masashi Kishimoto
-(© Shueisha). It ships as a sample only and is not covered by this
-repository's MIT license. Replace it with your own artwork.
+Bundled wallpapers are samples, **not** covered by the MIT license — each
+remains its creator's property.
+
+| File | Source |
+|---|---|
+| `itachi.png` | *Naruto* by Masashi Kishimoto (© Shueisha) |
+| `wallhaven-jedx95.png` `wallhaven-wqm2e6.png` | wallhaven.cc |
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — applies to the QML, scripts and documentation, not the artwork.

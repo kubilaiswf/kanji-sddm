@@ -168,38 +168,6 @@ the panel. A transform renders glyphs at their base size and stretches the
 result, which is visibly soft above 1x; scaling the font size instead lets Qt
 rasterise at the final size.
 
-## Troubleshooting
-
-**The greeter falls back to the default theme.** Run `./preview.sh` and read
-the QML error; the line number points into `Main.qml`.
-
-**`Cannot assign to non-existent property`.** Something imported
-`SddmComponents`, whose legacy controls shadow those from
-`QtQuick.Controls`. This theme deliberately does not import it.
-
-**Dropdown entries render blank.** Two separate causes, both silent.
-Reading model roles through `model[textRole]` inside a delegate returns
-`undefined` under `delegateModel`, and overriding `contentItem` on an
-`ItemDelegate` hides the text behind its internal layout. This theme
-declares roles as required properties (`required property string name`) and
-uses plain `Item` delegates with their own `MouseArea`.
-
-**Blank background.** Confirm `background=` points at a file that exists and
-that `qt6-imageformats` is installed for PNG and WebP.
-
-**`palette.sh` fails.** It needs ImageMagick (`magick` or `convert`) on
-`PATH`. Without it the shipped palette is used unchanged.
-
-**The theme installs but the greeter still shows the old one.**
-`/etc/sddm.conf` takes precedence over everything in `/etc/sddm.conf.d/`, so
-a `Current=` line left there by your distribution or a previous theme wins
-silently. `install.sh` rewrites it and keeps a backup at
-`/etc/sddm.conf.bak`; if you installed manually, check that file yourself.
-
-**Locked out of the greeter.** Switch to a TTY with `Ctrl+Alt+F2` and delete
-`/etc/sddm.conf.d/10-theme.conf` — and check `/etc/sddm.conf` for a
-`Current=` line — to fall back to the default.
-
 ## Credits
 
 The bundled wallpapers are included as samples so the theme looks complete

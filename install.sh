@@ -53,13 +53,13 @@ echo "   $POSVAL"
 # -------------------------------------------------------------- palette ----
 if [ -n "$WALL" ] && [ -f "$WALL" ]; then
     echo
-    read -rp "derive colours from the wallpaper? [y/N]: " DOPAL
-    if [[ "$DOPAL" =~ ^[Yy]$ ]]; then
+    read -rp "derive colours from the wallpaper? [Y/n]: " DOPAL
+    if [[ ! "$DOPAL" =~ ^[Nn]$ ]]; then
         if [ -x ./palette.sh ]; then
             ./palette.sh "$WALL" --write theme.conf || \
                 echo "   extraction failed, keeping the current palette"
         else
-            echo "   palette.sh missing or not executable"
+            echo "   palette.sh missing or not executable — keeping current palette"
         fi
     fi
 fi
@@ -77,6 +77,20 @@ fi
 echo ":: pointing SDDM at the theme"
 sudo mkdir -p /etc/sddm.conf.d
 printf '[Theme]\nCurrent=%s\n' "$NAME" | sudo tee /etc/sddm.conf.d/10-theme.conf > /dev/null
+
+# /etc/sddm.conf takes precedence over everything in /etc/sddm.conf.d, so a
+# stale [Theme] entry there silently wins and the install appears to do
+# nothing. Rewrite it in place rather than deleting the file, since it may
+# hold unrelated settings.
+if [ -f /etc/sddm.conf ] && grep -q '^\s*Current\s*=' /etc/sddm.conf; then
+    OLD=$(grep -m1 '^\s*Current\s*=' /etc/sddm.conf | cut -d= -f2 | tr -d ' ')
+    if [ "$OLD" != "$NAME" ]; then
+        echo "   /etc/sddm.conf already selects '$OLD' and overrides conf.d"
+        sudo cp /etc/sddm.conf /etc/sddm.conf.bak
+        sudo sed -i "s|^\s*Current\s*=.*|Current=$NAME|" /etc/sddm.conf
+        echo "   updated it to '$NAME' (backup at /etc/sddm.conf.bak)"
+    fi
+fi
 
 echo
 echo "done."

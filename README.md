@@ -36,11 +36,14 @@ If you would rather not run a script:
 
 ```bash
 sudo mkdir -p /usr/share/sddm/themes/kanji
-sudo cp -rf Main.qml theme.conf metadata.desktop backgrounds \
+sudo cp -rf Main.qml theme.conf metadata.desktop backgrounds screenshots \
     /usr/share/sddm/themes/kanji/
 sudo mkdir -p /etc/sddm.conf.d
 printf '[Theme]\nCurrent=kanji\n' | sudo tee /etc/sddm.conf.d/10-theme.conf
 ```
+
+If `/etc/sddm.conf` exists and contains a `Current=` line, edit it too — it
+overrides anything in `/etc/sddm.conf.d/`.
 
 ## Panel position
 
@@ -129,7 +132,7 @@ Everything lives in `theme.conf`. No QML editing required.
 | `background` | `backgrounds/itachi.png` | Path relative to the theme folder |
 | `blurAmount` | `0.06` | `0` disables blur |
 | `tintAmount` | `0.20` | Ink wash over the artwork |
-| `paperColor` | `#e2d8bd` | Primary text and fills |
+| `paperColor` | `#D8CBAE` | Primary text and fills |
 | `paperDimColor` | `#c7bb9b` | Labels and secondary text |
 | `inkColor` | `#14120f` | Panel background, inverted text |
 | `inkSoftColor` | `#26221b` | Reserved for future surfaces |
@@ -170,8 +173,15 @@ that `qt6-imageformats` is installed for PNG and WebP.
 **`palette.sh` fails.** It needs ImageMagick (`magick` or `convert`) on
 `PATH`. Without it the shipped palette is used unchanged.
 
+**The theme installs but the greeter still shows the old one.**
+`/etc/sddm.conf` takes precedence over everything in `/etc/sddm.conf.d/`, so
+a `Current=` line left there by your distribution or a previous theme wins
+silently. `install.sh` rewrites it and keeps a backup at
+`/etc/sddm.conf.bak`; if you installed manually, check that file yourself.
+
 **Locked out of the greeter.** Switch to a TTY with `Ctrl+Alt+F2` and delete
-`/etc/sddm.conf.d/10-theme.conf` to fall back to the default.
+`/etc/sddm.conf.d/10-theme.conf` — and check `/etc/sddm.conf` for a
+`Current=` line — to fall back to the default.
 
 ## Credits
 

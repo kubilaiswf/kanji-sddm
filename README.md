@@ -137,6 +137,7 @@ Everything lives in `theme.conf`. No QML editing required.
 | `inkColor` | `#141719` | Panel background, inverted text |
 | `inkSoftColor` | `#26221b` | Reserved for future surfaces |
 | `accentColor` | `#8F2B22` | Errors, power-button hover |
+| `uiScale` | `1.0` | Multiplies every measurement |
 | `panelWidth` | `460` | Panel width in pixels |
 | `panelPosition` | `left` | `left`, `center` or `right` |
 | `panelMargin` | `88` | Distance from the screen edge |
@@ -150,6 +151,22 @@ Everything lives in `theme.conf`. No QML editing required.
 
 Keep `blurAmount` near zero for detailed line art; raise it for photographs,
 where fine detail would otherwise compete with the text.
+
+### Scaling
+
+Every measurement is expressed against a 1080p reference and multiplied by
+`uiScale` before use, clamped to `0.5`-`3.0`.
+
+Leave it at `1.0` unless the panel reads small. Qt's own High-DPI autoscaling
+already compensates for pixel density, so deriving a multiplier from the
+screen height on top of that double-counts: a 4K panel ends up at twice its
+designed size. `1.15`-`1.4` covers most cases where the default still looks
+undersized.
+
+The multiplier feeds into `font.pixelSize` rather than a `scale` transform on
+the panel. A transform renders glyphs at their base size and stretches the
+result, which is visibly soft above 1x; scaling the font size instead lets Qt
+rasterise at the final size.
 
 ## Troubleshooting
 

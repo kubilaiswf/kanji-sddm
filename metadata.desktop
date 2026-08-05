@@ -1,0 +1,14 @@
+[SddmGreeterTheme]
+Name=kubi
+Description=Minimal dark login theme with blur and Material-ish accents
+Author=kubilaiswf
+License=MIT
+Type=sddm-theme
+Version=1.0
+Website=
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=
+Email=
+QtVersion=6

@@ -36,7 +36,7 @@ If you would rather not run a script:
 
 ```bash
 sudo mkdir -p /usr/share/sddm/themes/kanji
-sudo cp -rf Main.qml theme.conf metadata.desktop backgrounds screenshots \
+sudo cp -rf Main.qml theme.conf metadata.desktop backgrounds \
     /usr/share/sddm/themes/kanji/
 sudo mkdir -p /etc/sddm.conf.d
 printf '[Theme]\nCurrent=kanji\n' | sudo tee /etc/sddm.conf.d/10-theme.conf

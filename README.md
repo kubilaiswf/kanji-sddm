@@ -12,10 +12,9 @@ Written in QML for Qt6.
 - SDDM built against Qt6
 - `qt6-svg`, `qt6-declarative`, `qt6-imageformats`
 - `imagemagick` — optional, only for palette extraction
-- `grim` — optional, only for screenshots
 
 ```bash
-sudo pacman -S --needed sddm qt6-svg qt6-declarative qt6-imageformats imagemagick grim
+sudo pacman -S --needed sddm qt6-svg qt6-declarative qt6-imageformats imagemagick
 ```
 
 ## Install
@@ -79,7 +78,7 @@ logging in from it does nothing.
 wallpaper, a position and a palette in one command:
 
 ```bash
-./preview.sh -w ~/Wallpapers/art.png -p center -c -s shot.png
+./preview.sh -w ~/Wallpapers/art.png -p center -c
 ```
 
 | Flag | Effect |
@@ -87,12 +86,9 @@ wallpaper, a position and a palette in one command:
 | `-w PATH` | Copy a new wallpaper in and point `theme.conf` at it |
 | `-p POS` | Set panel position: `left`, `center` or `right` |
 | `-c` | Derive the palette from the current wallpaper |
-| `-s [FILE]` | Capture a screenshot (default `preview.png`) |
-| `-d N` | Screenshot delay in seconds (default 4) |
 
-The screenshot has to be scheduled *before* the greeter opens, since the
-greeter takes over the screen — that is what the delay is for. `grim` is
-used when present, falling back to `spectacle`, `scrot` or `maim`.
+`-s FILE` and `-d N` also exist, capturing a screenshot after a delay —
+that is how the images in this README were made.
 
 ## Bundled wallpapers
 
@@ -152,17 +148,44 @@ Everything lives in `theme.conf`. No QML editing required.
 Keep `blurAmount` near zero for detailed line art; raise it for photographs,
 where fine detail would otherwise compete with the text.
 
+## Troubleshooting
+
+**The greeter falls back to the default theme.** Run `./preview.sh` and read
+the QML error; the line number points into `Main.qml`.
+
+**`Cannot assign to non-existent property`.** Something imported
+`SddmComponents`, whose legacy controls shadow those from
+`QtQuick.Controls`. This theme deliberately does not import it.
+
+**Dropdown entries render blank.** Two separate causes, both silent.
+Reading model roles through `model[textRole]` inside a delegate returns
+`undefined` under `delegateModel`, and overriding `contentItem` on an
+`ItemDelegate` hides the text behind its internal layout. This theme
+declares roles as required properties (`required property string name`) and
+uses plain `Item` delegates with their own `MouseArea`.
+
+**Blank background.** Confirm `background=` points at a file that exists and
+that `qt6-imageformats` is installed for PNG and WebP.
+
+**`palette.sh` fails.** It needs ImageMagick (`magick` or `convert`) on
+`PATH`. Without it the shipped palette is used unchanged.
+
+**Locked out of the greeter.** Switch to a TTY with `Ctrl+Alt+F2` and delete
+`/etc/sddm.conf.d/10-theme.conf` to fall back to the default.
+
 ## Credits
 
 The bundled wallpapers are included as samples so the theme looks complete
 on first run. They are **not** covered by this repository's MIT license —
-each remains the property of its creator.
+each remains the property of its creator. Replace them with your own
+artwork for anything beyond local use.
 
 | File | Source |
 |---|---|
-| `itachi.png` | Panel from *Naruto* by Masashi Kishimoto (© Shueisha) |
-| `wallhaven-jedx95.png` | wallhaven.cc |
-| `wallhaven-wqm2e6.png` | wallhaven.cc |
+| `itachi.png` | Panel from *Naruto* by Masashi Kishimoto (© Shueisha), via [wallhaven.cc/w/yqe81l](https://wallhaven.cc/w/yqe81l) |
+| `wallhaven-5ym138.png` | [wallhaven.cc/w/5ym138](https://wallhaven.cc/w/5ym138) |
+| `wallhaven-jedx95.png` | [wallhaven.cc/w/jedx95](https://wallhaven.cc/w/jedx95) |
+| `wallhaven-wqm2e6.png` | [wallhaven.cc/w/wqm2e6](https://wallhaven.cc/w/wqm2e6) |
 
 ## License
 

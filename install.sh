@@ -1,28 +1,32 @@
 #!/usr/bin/env bash
 set -e
 
-THEME_NAME="kubi"
-DEST="/usr/share/sddm/themes/$THEME_NAME"
+NAME="kanji"
+DEST="/usr/share/sddm/themes/$NAME"
 
-echo ":: Bağımlılıklar kontrol ediliyor..."
-sudo pacman -S --needed --noconfirm \
-    sddm qt6-svg qt6-declarative qt6-multimedia-ffmpeg qt6-imageformats
+echo ":: installing dependencies"
+if command -v pacman >/dev/null; then
+    sudo pacman -S --needed --noconfirm \
+        sddm qt6-svg qt6-declarative qt6-multimedia-ffmpeg qt6-imageformats
+else
+    echo "   pacman not found — install SDDM and Qt6 svg/declarative/imageformats manually"
+fi
 
-echo ":: Tema kopyalanıyor -> $DEST"
-sudo mkdir -p "$DEST"
-sudo cp -rf ./Main.qml ./theme.conf ./metadata.desktop "$DEST/"
+echo ":: copying theme to $DEST"
 sudo mkdir -p "$DEST/backgrounds"
+sudo cp -rf ./Main.qml ./theme.conf ./metadata.desktop "$DEST/"
+[ -f ./preview.png ] && sudo cp -f ./preview.png "$DEST/"
 if compgen -G "./backgrounds/*" > /dev/null; then
     sudo cp -rf ./backgrounds/* "$DEST/backgrounds/"
 fi
 
-echo ":: SDDM yapılandırılıyor..."
+echo ":: pointing SDDM at the theme"
 sudo mkdir -p /etc/sddm.conf.d
-printf '[Theme]\nCurrent=%s\n' "$THEME_NAME" | sudo tee /etc/sddm.conf.d/10-theme.conf > /dev/null
+printf '[Theme]\nCurrent=%s\n' "$NAME" | sudo tee /etc/sddm.conf.d/10-theme.conf > /dev/null
 
 echo
-echo "Tamam."
-echo "Duvar kağıdı:  sudo cp SENIN.jpg $DEST/backgrounds/wall.jpg"
-echo "Renk/ayar:     sudo nano $DEST/theme.conf"
-echo "Önizleme:      sddm-greeter-qt6 --test-mode --theme $DEST"
-echo "               (kapatmak için o pencerede Super+Q)"
+echo "done."
+echo "  wallpaper : sudo cp YOUR.png $DEST/backgrounds/wall.png"
+echo "  settings  : sudo nano $DEST/theme.conf"
+echo "  preview   : sddm-greeter-qt6 --test-mode --theme $DEST"
+echo "              (close it with your compositor's close shortcut)"

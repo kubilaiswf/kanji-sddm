@@ -133,10 +133,10 @@ Everything lives in `theme.conf`. No QML editing required.
 | `blurAmount` | `0.06` | `0` disables blur |
 | `tintAmount` | `0.20` | Ink wash over the artwork |
 | `paperColor` | `#D8CBAE` | Primary text and fills |
-| `paperDimColor` | `#c7bb9b` | Labels and secondary text |
-| `inkColor` | `#14120f` | Panel background, inverted text |
+| `paperDimColor` | `#BEB299` | Labels and secondary text |
+| `inkColor` | `#141719` | Panel background, inverted text |
 | `inkSoftColor` | `#26221b` | Reserved for future surfaces |
-| `accentColor` | `#8f2b22` | Errors, power-button hover |
+| `accentColor` | `#8F2B22` | Errors, power-button hover |
 | `panelWidth` | `460` | Panel width in pixels |
 | `panelPosition` | `left` | `left`, `center` or `right` |
 | `panelMargin` | `88` | Distance from the screen edge |
